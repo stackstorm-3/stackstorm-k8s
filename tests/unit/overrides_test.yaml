@@ -43,24 +43,24 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
       - contains: &overrides_volume
           path: spec.template.spec.volumes
           content:
             name: st2-overrides-vol
             configMap:
               name: st2ha-st2-overrides-configs
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: &overrides_mnt
           path: spec.template.spec.containers[0].volumeMounts
           content:
             name: st2-overrides-vol
             mountPath: /opt/stackstorm/overrides
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *overrides_mnt
-        documentIndex: 4 #Extra_jobs
+        documentIndex: 5 #Extra_jobs
       - contains: *overrides_volume
-        documentIndex: 4 #extra_jobs
+        documentIndex: 5 #extra_jobs
       - notContains: *overrides_volume
         documentIndex: 0
       - notContains: *overrides_mnt
@@ -73,6 +73,10 @@ tests:
         documentIndex: 2
       - notContains: *overrides_mnt
         documentIndex: 2
+      - notContains: *overrides_volume
+        documentIndex: 3
+      - notContains: *overrides_mnt
+        documentIndex: 3
 
 
   - it: Deployments with overrides

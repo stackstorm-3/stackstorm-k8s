@@ -15,9 +15,6 @@ templates:
   - configmaps_st2web.yaml
 
   - secrets_datastore_crypto_key.yaml
-  - secrets_st2-mongodb.yaml
-  - secrets_st2-rabbitmq.yaml
-  - secrets_st2-valkey.yaml
   - secrets_ssh.yaml
   - secrets_st2apikeys.yaml
   - secrets_st2auth.yaml

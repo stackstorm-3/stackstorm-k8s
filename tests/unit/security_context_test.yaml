@@ -354,23 +354,23 @@ tests:
 
     asserts:
       - hasDocuments:
-          count: 6
+          count: 7
 
       # extra_hooks job pod
       - notEqual: *global_pod_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
       - notEqual: *override_pod_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
       - equal: *override_pod_security_context_assert_2
-        documentIndex: 5
+        documentIndex: 6
 
       # extra_hooks job container
       - notEqual: *global_container0_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
       - notEqual: *override_container0_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
       - equal: *override_container0_security_context_assert_2
-        documentIndex: 5
+        documentIndex: 6
       # path can only select one element, not all initContainers (if present).
       #- notEqual: *global_initcontainers_security_context_assert
       #  documentIndex: 5
@@ -403,23 +403,23 @@ tests:
 
     asserts:
       - hasDocuments:
-          count: 6
+          count: 7
 
       # job-register-content pod
       - notEqual: *global_pod_security_context_assert
-        documentIndex: 3
+        documentIndex: 4
       - notEqual: *override_pod_security_context_assert_2
-        documentIndex: 3
+        documentIndex: 4
       - equal: *override_pod_security_context_assert
-        documentIndex: 3
+        documentIndex: 4
 
       # job-register-content container
       - notEqual: *global_container0_security_context_assert
-        documentIndex: 3
+        documentIndex: 4
       - notEqual: *override_container0_security_context_assert_2
-        documentIndex: 3
+        documentIndex: 4
       - equal: *override_container0_security_context_assert
-        documentIndex: 3
+        documentIndex: 4
       # path can only select one element, not all initContainers (if present).
       #- notEqual: *global_initcontainers_security_context_assert
       #  documentIndex: 3
@@ -430,19 +430,19 @@ tests:
 
       # extra_hooks job pod
       - notEqual: *global_pod_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
       - notEqual: *override_pod_security_context_assert_2
-        documentIndex: 5
+        documentIndex: 6
       - equal: *override_pod_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
 
       # extra_hooks job container
       - notEqual: *global_container0_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
       - notEqual: *override_container0_security_context_assert_2
-        documentIndex: 5
+        documentIndex: 6
       - equal: *override_container0_security_context_assert
-        documentIndex: 5
+        documentIndex: 6
       # path can only select one element, not all initContainers (if present).
       #- notEqual: *global_initcontainers_security_context_assert
       #  documentIndex: 5

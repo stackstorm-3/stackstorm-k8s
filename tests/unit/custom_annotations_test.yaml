@@ -191,7 +191,7 @@ tests:
             command: ["st2", "run", "--tail", "custom_pack.warn_about_upgrade"]
     asserts:
       - hasDocuments:
-          count: 6
+          count: 7
           # job-st2-apply-rbac-defintions
           # job-st2-apikey-load
           # job-st2-key-load

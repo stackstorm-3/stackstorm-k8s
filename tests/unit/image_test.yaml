@@ -154,7 +154,7 @@ tests:
       appVersion: 3.9.999
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       # default repository and tag
       - equal:
@@ -260,7 +260,7 @@ tests:
       appVersion: 3.9.999
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       # image repository/name:tag
       - equal:
@@ -407,7 +407,7 @@ tests:
       appVersion: 3.9.999
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       # image repository/name:tag
       - equal:
@@ -553,7 +553,7 @@ tests:
       appVersion: 3.9.999
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       # image repository/name:tag
       - equal:

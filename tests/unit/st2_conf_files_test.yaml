@@ -36,35 +36,35 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       - contains: &st2conf_cli
           path: spec.template.spec.containers[0].command
           content: '--config-file=/etc/st2/st2.conf'
         documentIndex: 0 # apply-rbac-definitions job
       - contains: *st2conf_cli
-        documentIndex: 3 # register-content
+        documentIndex: 4 # register-content
 
       - contains: &st2dockerconf_cli
           path: spec.template.spec.containers[0].command
           content: '--config-file=/etc/st2/st2.docker.conf'
         documentIndex: 0
       - contains: *st2dockerconf_cli
-        documentIndex: 3
+        documentIndex: 4
 
       - contains: &st2userconf_cli
           path: spec.template.spec.containers[0].command
           content: '--config-file=/etc/st2/st2.user.conf'
         documentIndex: 0
       - contains: *st2userconf_cli
-        documentIndex: 3
+        documentIndex: 4
 
       - notContains: &st2secretsconf_cli
           path: spec.template.spec.containers[0].command
           content: '--config-file=/etc/st2/st2.secrets.conf'
         documentIndex: 0
       - notContains: *st2secretsconf_cli
-        documentIndex: 3
+        documentIndex: 4
 
       - contains: &st2conf_vol
           path: spec.template.spec.volumes
@@ -77,9 +77,9 @@ tests:
       #- contains: *st2conf_vol
       #  documentIndex: 2 # st2-key-load
       - contains: *st2conf_vol
-        documentIndex: 3 # register-content
+        documentIndex: 4 # register-content
       - contains: *st2conf_vol
-        documentIndex: 4 # extra_hooks
+        documentIndex: 5 # extra_hooks
 
       # st2.docker.conf included in st2conf_vol
       - contains: &st2conf_vol_docker_mnt
@@ -92,9 +92,9 @@ tests:
       #- contains: *st2conf_vol_docker_mnt
       #  documentIndex: 2
       - contains: *st2conf_vol_docker_mnt
-        documentIndex: 3
-      - contains: *st2conf_vol_docker_mnt
         documentIndex: 4
+      - contains: *st2conf_vol_docker_mnt
+        documentIndex: 5
 
       # st2.user.conf included in st2conf_vol
       - contains: &st2conf_vol_user_mnt
@@ -107,9 +107,9 @@ tests:
       #- contains: *st2conf_vol_user_mnt
       #  documentIndex: 2
       - contains: *st2conf_vol_user_mnt
-        documentIndex: 3
-      - contains: *st2conf_vol_user_mnt
         documentIndex: 4
+      - contains: *st2conf_vol_user_mnt
+        documentIndex: 5
 
       - notContains: &st2secretsconf_vol
           path: spec.template.spec.volumes
@@ -121,9 +121,9 @@ tests:
       #- notContains: *st2secretsconf_vol
       #  documentIndex: 2
       - notContains: *st2secretsconf_vol
-        documentIndex: 3
-      - notContains: *st2secretsconf_vol
         documentIndex: 4
+      - notContains: *st2secretsconf_vol
+        documentIndex: 5
 
       - notContains: &st2secretsconf_vol_mnt
           path: spec.template.spec.containers[0].volumeMounts
@@ -135,9 +135,9 @@ tests:
       #- notContains: *st2secretsconf_vol_mnt
       #  documentIndex: 2
       - notContains: *st2secretsconf_vol_mnt
-        documentIndex: 3
-      - notContains: *st2secretsconf_vol_mnt
         documentIndex: 4
+      - notContains: *st2secretsconf_vol_mnt
+        documentIndex: 5
 
   - it: Deployments include st2.conf files by default
     template: deployments.yaml
@@ -373,73 +373,91 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       - contains: *st2secretsconf_cli
         documentIndex: 0
       - contains: *st2secretsconf_cli
-        documentIndex: 3
+        documentIndex: 1
+      - contains: *st2secretsconf_cli
+        documentIndex: 4
 
       # also make sure that the other conf files are still present
       - contains: *st2conf_cli
         documentIndex: 0
       - contains: *st2conf_cli
-        documentIndex: 3
+        documentIndex: 1
+      - contains: *st2conf_cli
+        documentIndex: 4
 
       - contains: *st2dockerconf_cli
         documentIndex: 0
       - contains: *st2dockerconf_cli
-        documentIndex: 3
+        documentIndex: 1
+      - contains: *st2dockerconf_cli
+        documentIndex: 4
 
       - contains: *st2userconf_cli
         documentIndex: 0
       - contains: *st2userconf_cli
-        documentIndex: 3
+        documentIndex: 1
+      - contains: *st2userconf_cli
+        documentIndex: 4
 
       - contains: *st2conf_vol
         documentIndex: 0
+      - contains: *st2conf_vol
+        documentIndex: 1
       #- contains: *st2conf_vol
       #  documentIndex: 2
       - contains: *st2conf_vol
-        documentIndex: 3
-      - contains: *st2conf_vol
         documentIndex: 4
+      - contains: *st2conf_vol
+        documentIndex: 5
 
       - contains: *st2conf_vol_docker_mnt
         documentIndex: 0
+      - contains: *st2conf_vol_docker_mnt
+        documentIndex: 1
       #- contains: *st2conf_vol_docker_mnt
       #  documentIndex: 2
       - contains: *st2conf_vol_docker_mnt
-        documentIndex: 3
-      - contains: *st2conf_vol_docker_mnt
         documentIndex: 4
+      - contains: *st2conf_vol_docker_mnt
+        documentIndex: 5
 
       - contains: *st2conf_vol_user_mnt
         documentIndex: 0
+      - contains: *st2conf_vol_user_mnt
+        documentIndex: 1
       #- contains: *st2conf_vol_user_mnt
       #  documentIndex: 2
       - contains: *st2conf_vol_user_mnt
-        documentIndex: 3
-      - contains: *st2conf_vol_user_mnt
         documentIndex: 4
+      - contains: *st2conf_vol_user_mnt
+        documentIndex: 5
 
       - contains: *st2secretsconf_vol
         documentIndex: 0
+      - contains: *st2secretsconf_vol
+        documentIndex: 1
       #- contains: *st2secretsconf_vol
       #  documentIndex: 2
       - contains: *st2secretsconf_vol
-        documentIndex: 3
-      - contains: *st2secretsconf_vol
         documentIndex: 4
+      - contains: *st2secretsconf_vol
+        documentIndex: 5
 
       - contains: *st2secretsconf_vol_mnt
         documentIndex: 0
+      - contains: *st2secretsconf_vol_mnt
+        documentIndex: 1
       #- contains: *st2secretsconf_vol_mnt
       #  documentIndex: 2
       - contains: *st2secretsconf_vol_mnt
-        documentIndex: 3
-      - contains: *st2secretsconf_vol_mnt
         documentIndex: 4
+      - contains: *st2secretsconf_vol_mnt
+        documentIndex: 5
 
   - it: Deployments include st2.conf files with st2.existingConfigSecret
     template: deployments.yaml

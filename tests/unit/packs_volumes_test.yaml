@@ -155,7 +155,7 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       - notContains: *packs_vol
       - notContains: *venvs_vol
@@ -163,9 +163,9 @@ tests:
       - notContains: *venvs_vol_mnt
 
       - contains: *pack_configs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *pack_configs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
 
       - notContains: *pack_configs_vol
         documentIndex: 0
@@ -181,6 +181,11 @@ tests:
         documentIndex: 2
       - notContains: *pack_configs_vol_mnt
         documentIndex: 2
+
+      - notContains: *pack_configs_vol
+        documentIndex: 3
+      - notContains: *pack_configs_vol_mnt
+        documentIndex: 3
 
   - it: Deployments with st2.packs.images but not st2.packs.volumes
     template: deployments.yaml
@@ -410,20 +415,20 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       - contains: *packs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *venvs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *pack_configs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *packs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *venvs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *pack_configs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
 
       - notContains: *packs_vol
         documentIndex: 0
@@ -463,6 +468,19 @@ tests:
         documentIndex: 2
       - notContains: *pack_configs_vol_mnt
         documentIndex: 2
+
+      - notContains: *packs_vol
+        documentIndex: 3
+      - notContains: *venvs_vol
+        documentIndex: 3
+      - notContains: *pack_configs_vol
+        documentIndex: 3
+      - notContains: *packs_vol_mnt
+        documentIndex: 3
+      - notContains: *venvs_vol_mnt
+        documentIndex: 3
+      - notContains: *pack_configs_vol_mnt
+        documentIndex: 3
 
   - it: Deployments with st2.packs.images and st2.packs.volumes
     template: deployments.yaml
@@ -706,33 +724,33 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 6
+          count: 7
 
       - contains: *nfs_packs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *nfs_venvs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *nfs_pack_configs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *packs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *venvs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *pack_configs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
 
       - contains: *nfs_packs_vol
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *nfs_venvs_vol
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *nfs_pack_configs_vol
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *packs_vol_mnt
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *venvs_vol_mnt
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *pack_configs_vol_mnt
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
 
       - notContains: *packs_vol
         documentIndex: 0
@@ -772,6 +790,19 @@ tests:
         documentIndex: 2
       - notContains: *pack_configs_vol_mnt
         documentIndex: 2
+
+      - notContains: *packs_vol
+        documentIndex: 3
+      - notContains: *venvs_vol
+        documentIndex: 3
+      - notContains: *pack_configs_vol
+        documentIndex: 3
+      - notContains: *packs_vol_mnt
+        documentIndex: 3
+      - notContains: *venvs_vol_mnt
+        documentIndex: 3
+      - notContains: *pack_configs_vol_mnt
+        documentIndex: 3
 
   - it: Deployments without st2.packs.images and with st2.packs.volumes
     template: deployments.yaml
@@ -994,33 +1025,33 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 6
+          count: 7
 
       - contains: *nfs_packs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *nfs_venvs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *nfs_pack_configs_vol
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *packs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *venvs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
       - contains: *pack_configs_vol_mnt
-        documentIndex: 3 # register_content
+        documentIndex: 4 # register_content
 
       - contains: *nfs_packs_vol
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *nfs_venvs_vol
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *nfs_pack_configs_vol
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *packs_vol_mnt
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *venvs_vol_mnt
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
       - contains: *pack_configs_vol_mnt
-        documentIndex: 4 # st2canary
+        documentIndex: 5 # st2canary
 
       - notContains: *packs_vol
         documentIndex: 0
@@ -1060,6 +1091,19 @@ tests:
         documentIndex: 2
       - notContains: *pack_configs_vol_mnt
         documentIndex: 2
+
+      - notContains: *packs_vol
+        documentIndex: 3
+      - notContains: *venvs_vol
+        documentIndex: 3
+      - notContains: *pack_configs_vol
+        documentIndex: 3
+      - notContains: *packs_vol_mnt
+        documentIndex: 3
+      - notContains: *venvs_vol_mnt
+        documentIndex: 3
+      - notContains: *pack_configs_vol_mnt
+        documentIndex: 3
 
   - it: Deployments with st2.packs.volumes but missing volumes config
     template: deployments.yaml

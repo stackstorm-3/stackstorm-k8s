@@ -76,7 +76,7 @@ tests:
             command: ["st2", "run", "--tail", "custom_pack.warn_about_upgrade"]
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
       - notExists: *is_null_env
 
   - it: Deployments accept custom env
@@ -132,7 +132,7 @@ tests:
         extra_hooks: *extra_hooks_jobs
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       - contains: *contains_env
 
@@ -171,18 +171,20 @@ tests:
       name: st2ha
     asserts:
       - hasDocuments:
-          count: 5
+          count: 6
 
       - contains: *contains_st2_urls
-        documentIndex: 1
-      - contains: *contains_st2_urls
         documentIndex: 2
+      - contains: *contains_st2_urls
+        documentIndex: 3
 
       - notExists: &is_null_envFrom
           path: spec.template.spec.containers[0].envFrom
         documentIndex: 0
       - notExists: *is_null_envFrom
-        documentIndex: 3
+        documentIndex: 1
+      - notExists: *is_null_envFrom
+        documentIndex: 4
 
   - it: Deployments support envFromSecrets (st2actionrunner, st2sensorcontainer, and st2client)
     template: deployments.yaml
