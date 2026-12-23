@@ -5,6 +5,7 @@ on:
     types:
       - opened
       - synchronize
+      - reopened
   push:
     branches:
       - master
@@ -14,15 +15,17 @@ on:
 
 jobs:
   helm-lint:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout source
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Update stackstorm-ha chart dependencies
+      - name: Add Helm mirror repos and update stackstorm-ha chart dependencies
         run: |
-          set -x
+          helm repo add bitnami-mirror https://charts.bitnami.com/bitnami
+          helm repo add valkey-mirror https://valkey.io/valkey-helm/
+          helm repo update
           helm dependency update
 
       - name: Helm lint
@@ -31,7 +34,7 @@ jobs:
 
       - name: Cache community
         id: cache-community
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: community
           key: ${{ runner.os }}-community-${{ hashFiles('conf/**', 'templates/**', 'Chart.yaml', 'values.yaml') }}
@@ -43,25 +46,27 @@ jobs:
           helm template --output-dir community .
 
   k8s-lint:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: [helm-lint]
     steps:
       - name: Checkout source
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Install kubeconform-helm
         run: |
-          helm plugin install https://github.com/jtyr/kubeconform-helm  --version v0.1.17
+          helm plugin install https://github.com/jtyr/kubeconform-helm --version v0.1.17
 
-      - name: Update stackstorm-ha chart dependencies
+      - name: Add Helm mirror repos and update stackstorm-ha chart dependencies
         run: |
-          set -x
+          helm repo add bitnami-mirror https://charts.bitnami.com/bitnami
+          helm repo add valkey-mirror https://valkey.io/valkey-helm/
+          helm repo update
           helm dependency update
 
       - name: Cache community
         id: cache-community
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: community
           key: ${{ runner.os }}-community-${{ hashFiles('conf/**', 'templates/**', 'Chart.yaml', 'values.yaml') }}

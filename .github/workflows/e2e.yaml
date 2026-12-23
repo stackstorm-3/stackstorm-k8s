@@ -5,6 +5,7 @@ on:
     types:
       - opened
       - synchronize
+      - reopened
   push:
     branches:
       - master
@@ -13,56 +14,176 @@ on:
   workflow_dispatch:
 
 jobs:
-  k3s:
-    name: "k3s (experimental)"
-    runs-on: ubuntu-22.04
-    # NOTE: Just a thought in case the timeouts fail; might not be
-    # necessary, but might not hurt either, would vary based on the
-    # size of the testing matrix, too.
-    timeout-minutes: 30
+  e2e-k8s:
+    name: "e2e-k8s (${{ matrix.kubernetes-version }})"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
-        # TODO: Document which versions we support and cover them.
-        # https://github.com/StackStorm/stackstorm-k8s/issues/342
-        # https://github.com/k3s-io/k3s/releases
-        k3s-channel:
-          - "v1.28.3+k3s1"
+        kubernetes-version:
+          - "v1.37.0"
+          - "v1.36.4"
+          - "v1.35.8"
     steps:
       - name: Checkout source
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Set up K3s
-        id: k3s
-        uses: jupyterhub/action-k3s-helm@v3
-        with:
-          k3s-channel: ${{ matrix.k3s-channel }}
-
-      - name: Update stackstorm-ha chart dependencies
+      - name: Install minikube, kubectl, and helm
         run: |
-          set -x
+          set -euo pipefail
+          curl -fsSL -o /tmp/minikube "https://github.com/kubernetes/minikube/releases/download/v1.38.1/minikube-linux-amd64"
+          sudo install /tmp/minikube /usr/local/bin/minikube
+          rm -f /tmp/minikube
+          minikube version
+          kubectl version --client
+          helm version
+
+      - name: Start minikube cluster
+        run: |
+          minikube start --vm-driver=docker --memory=8192 --cpus=4 --kubernetes-version="${{ matrix.kubernetes-version }}"
+
+      - name: Add Helm mirror repos and update dependencies
+        run: |
+          helm repo add bitnami-mirror https://charts.bitnami.com/bitnami
+          helm repo add valkey-mirror https://valkey.io/valkey-helm/
+          helm repo add mongodb https://mongodb.github.io/helm-charts
+          helm repo update
           helm dependency update
 
-      - name: Helm install
+      - name: Install CRDs (MongoDB, RabbitMQ, cert-manager)
         run: |
-          helm install --timeout 15m0s --debug --wait \
-            --name-template stackstorm-ha .
+          helm install community-operator-crds mongodb/community-operator-crds --wait
+          kubectl apply -f https://raw.githubusercontent.com/rabbitmq/cluster-operator/main/config/crd/bases/rabbitmq.com_rabbitmqclusters.yaml
+          kubectl apply -f https://github.com/cert-manager/cert-manager/releases/latest/download/cert-manager.yaml
+
+      - name: Wait for CRDs to be established
+        run: |
+          kubectl wait --for=condition=established --timeout=120s \
+            crd/mongodbcommunity.mongodbcommunity.mongodb.com \
+            crd/rabbitmqclusters.rabbitmq.com \
+            crd/certificates.cert-manager.io \
+            crd/issuers.cert-manager.io
+
+      - name: Wait for cert-manager to be ready
+        run: |
+          kubectl -n cert-manager rollout status deploy/cert-manager --timeout=180s
+          kubectl -n cert-manager rollout status deploy/cert-manager-webhook --timeout=180s
+          kubectl -n cert-manager rollout status deploy/cert-manager-cainjector --timeout=180s
+
+      - name: Install MongoDB Community Operator
+        run: |
+          helm install mongodb-operator mongodb/community-operator \
+            --namespace mongodb-operator --create-namespace \
+            --set community-operator-crds.enabled=false \
+            --set operator.watchNamespace="*" \
+            --wait
+
+      - name: Install RabbitMQ Cluster Operator
+        run: |
+          for i in 1 2 3 4 5 6; do
+            kubectl apply -f https://github.com/rabbitmq/cluster-operator/releases/latest/download/cluster-operator.yml && break
+            echo "apply failed (attempt $i), retrying in 10s..."
+            sleep 10
+          done
+
+      - name: Wait for operators to be ready
+        run: |
+          kubectl -n mongodb-operator rollout status deploy/mongodb-kubernetes-operator --timeout=180s
+          kubectl -n rabbitmq-system rollout status deploy/rabbitmq-cluster-operator --timeout=180s
+
+      - name: Create fake credentials secrets (CI only)
+        run: |
+          kubectl create secret generic st2-rabbitmq-ci \
+            --from-literal=username=st2-rabbitmq \
+            --from-literal=password=ci-fake-password \
+            --from-literal=erlangCookie=ci-fake-erlang-cookie \
+            --from-literal=default_user.conf=$'default_user = st2-rabbitmq\ndefault_pass = ci-fake-password'
+          kubectl create secret generic mongodb-st2-user-secret --from-literal=password=ci-fake-password
+          kubectl create secret generic mongodb-admin-user-secret --from-literal=password=ci-fake-password
+
+      - name: Helm install stackstorm-ha chart
+        run: |
+          helm install --timeout 5m0s --debug --wait --name-template stackstorm-ha \
+            --set valkey.auth.enabled=false \
+            --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci \
+            --set mongodbCommunity.members=1 \
+            --set mongodbCommunity.resources.requests.cpu=100m \
+            --set mongodbCommunity.resources.requests.memory=124Mi \
+            --set rabbitmq.replicas=1 \
+            --set rabbitmq.resources.requests.cpu=100m \
+            --set rabbitmq.resources.requests.memory=124Mi \
+            --set rabbitmq.persistence.enabled=false \
+            --set valkey.replica.replicas=1 \
+            --set valkey.resources.requests.cpu=100m \
+            --set valkey.resources.requests.memory=124Mi \
+            .
 
       - name: Helm test
-        run: |
-          helm test stackstorm-ha
+        run: helm test stackstorm-ha
 
       - name: Helm upgrade with RBAC enabled
         run: |
-          helm upgrade --set st2.rbac.enabled=true \
-            --timeout 10m0s --debug --wait stackstorm-ha .
+          helm upgrade --set st2.rbac.enabled=true --timeout 15m0s --debug --wait \
+            --set valkey.auth.enabled=false \
+            --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci \
+            --set mongodbCommunity.members=1 \
+            --set mongodbCommunity.resources.requests.cpu=100m \
+            --set mongodbCommunity.resources.requests.memory=124Mi \
+            --set rabbitmq.replicas=1 \
+            --set rabbitmq.resources.requests.cpu=100m \
+            --set rabbitmq.resources.requests.memory=124Mi \
+            --set rabbitmq.persistence.enabled=false \
+            --set valkey.replica.replicas=1 \
+            --set valkey.resources.requests.cpu=100m \
+            --set valkey.resources.requests.memory=124Mi \
+            stackstorm-ha .
 
-      - name: Helm test
+      - name: Helm test with RBAC enabled
+        run: helm test stackstorm-ha
+
+      - name: Diagnostics on failure
+        if: ${{ failure() }}
         run: |
-          helm test stackstorm-ha
+          set +e
+          echo "==================== helm releases ===================="
+          helm list -A
+          echo "==================== helm status stackstorm-ha ===================="
+          helm status stackstorm-ha --show-resources
+          echo "==================== all pods (wide) ===================="
+          kubectl get pods -A -o wide
+          echo "==================== workloads ===================="
+          kubectl get sts,deploy,rs -A
+          echo "==================== recent events ===================="
+          kubectl get events -A --sort-by=.lastTimestamp | tail -n 80
+          echo "==================== MongoDBCommunity status ===================="
+          kubectl get mongodbcommunity -A -o wide
+          kubectl describe mongodbcommunity -A
+          echo "==================== RabbitmqCluster status ===================="
+          kubectl get rabbitmqclusters -A -o wide
+          kubectl describe rabbitmqclusters -A
+          echo "==================== PVCs / secrets (default) ===================="
+          kubectl get pvc -A
+          kubectl get secret -n default
+          echo "==================== describe + logs: non-running pods in default ===================="
+          for p in $(kubectl get pods -n default --no-headers 2>/dev/null | awk '$3!="Running" && $3!="Completed" {print $1}'); do
+            echo "----- describe pod/$p -----"
+            kubectl describe pod -n default "$p"
+            echo "----- logs pod/$p (all containers) -----"
+            kubectl logs -n default "$p" --all-containers --tail=150 --prefix
+            echo "----- previous logs pod/$p -----"
+            kubectl logs -n default "$p" --all-containers --previous --tail=150 --prefix
+          done
+          echo "==================== st2auth pod logs ===================="
+          for p in $(kubectl get pods -n default --no-headers -o custom-columns=:metadata.name 2>/dev/null | grep -i auth); do
+            echo "----- pod/$p -----"
+            kubectl describe pod -n default "$p"
+            kubectl logs -n default "$p" --all-containers --tail=200 --prefix
+            kubectl logs -n default "$p" --all-containers --previous --tail=200 --prefix
+          done
+          true
 
-      - name: Show all Kubernetes resources
+      - name: Show created K8s resources
         if: ${{ always() }}
-        run: |
-          kubectl get all
+        run: kubectl get all
