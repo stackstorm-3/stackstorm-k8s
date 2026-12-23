@@ -30,7 +30,7 @@ jobs:
 
       - name: Helm lint
         run: |
-          helm lint
+          helm lint --set valkey.auth.enabled=false --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci
 
       - name: Cache community
         id: cache-community
@@ -43,7 +43,7 @@ jobs:
         if: steps.cache-community.outputs.cache-hit != 'true'
         shell: bash
         run: |
-          helm template --output-dir community .
+          helm template --set valkey.auth.enabled=false --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci --output-dir community .
 
   k8s-lint:
     runs-on: ubuntu-24.04
@@ -73,4 +73,4 @@ jobs:
 
       - name: Kubernetes kubeconform-helm Lint
         run: |
-          helm kubeconform .
+          helm kubeconform --set valkey.auth.enabled=false --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci .

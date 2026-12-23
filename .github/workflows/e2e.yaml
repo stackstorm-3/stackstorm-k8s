@@ -33,7 +33,7 @@ jobs:
       - name: Install minikube, kubectl, and helm
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/minikube "https://github.com/kubernetes/minikube/releases/download/v1.38.1/minikube-linux-amd64"
+          curl -fsSL -o /tmp/minikube "https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64"
           sudo install /tmp/minikube /usr/local/bin/minikube
           rm -f /tmp/minikube
           minikube version
@@ -41,6 +41,8 @@ jobs:
           helm version
 
       - name: Start minikube cluster
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           minikube start --vm-driver=docker --memory=8192 --cpus=4 --kubernetes-version="${{ matrix.kubernetes-version }}"
 
