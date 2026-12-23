@@ -28,9 +28,20 @@ jobs:
           helm repo update
           helm dependency update
 
+      - name: Create CI values file
+        run: |
+          cat <<'EOF' > /tmp/ci-values.yaml
+          valkey:
+            auth:
+              enabled: false
+          rabbitmq:
+            auth:
+              existingSecret: st2-rabbitmq-ci
+          EOF
+
       - name: Helm lint
         run: |
-          helm lint --set valkey.auth.enabled=false --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci
+          helm lint -f /tmp/ci-values.yaml
 
       - name: Cache community
         id: cache-community
@@ -43,7 +54,7 @@ jobs:
         if: steps.cache-community.outputs.cache-hit != 'true'
         shell: bash
         run: |
-          helm template --set valkey.auth.enabled=false --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci --output-dir community .
+          helm template -f /tmp/ci-values.yaml --output-dir community .
 
   k8s-lint:
     runs-on: ubuntu-24.04
@@ -64,6 +75,17 @@ jobs:
           helm repo update
           helm dependency update
 
+      - name: Create CI values file
+        run: |
+          cat <<'EOF' > /tmp/ci-values.yaml
+          valkey:
+            auth:
+              enabled: false
+          rabbitmq:
+            auth:
+              existingSecret: st2-rabbitmq-ci
+          EOF
+
       - name: Cache community
         id: cache-community
         uses: actions/cache@v4
@@ -73,4 +95,4 @@ jobs:
 
       - name: Kubernetes kubeconform-helm Lint
         run: |
-          helm kubeconform --set valkey.auth.enabled=false --set rabbitmq.auth.existingSecret=st2-rabbitmq-ci .
+          helm kubeconform -f /tmp/ci-values.yaml .
