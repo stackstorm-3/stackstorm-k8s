@@ -10,11 +10,14 @@ templates:
   - configmaps_post-start-script.yaml
   - configmaps_rbac.yaml
   - configmaps_st2-conf.yaml
+  - configmaps_st2-db-init.yaml
   - configmaps_st2-urls.yaml
   - configmaps_st2web.yaml
 
   - secrets_datastore_crypto_key.yaml
-  - secrets_rabbitmq.yaml
+  - secrets_st2-mongodb.yaml
+  - secrets_st2-rabbitmq.yaml
+  - secrets_st2-valkey.yaml
   - secrets_ssh.yaml
   - secrets_st2apikeys.yaml
   - secrets_st2auth.yaml
@@ -209,10 +212,15 @@ tests:
         create: true
     asserts:
       - hasDocuments:
-          count: 1
+          count: 2
       - equal:
           path: metadata.labels["app.kubernetes.io/name"]
           value: stackstorm-ha
+        documentIndex: 0
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: mongodb
+        documentIndex: 1
       - equal: *metadata_labels_instance
       - equal: &metadata_labels_component_backend
           path: metadata.labels["app.kubernetes.io/component"]
@@ -233,12 +241,15 @@ tests:
     asserts:
       - exists:
           path: metadata.labels
+        documentIndex: 0
       - equal:
           path: metadata.labels.foo
           value: bar
+        documentIndex: 0
       - equal:
           path: metadata.labels.answer
           value: "42"
+        documentIndex: 0
 
   - it: st2web Ingress has required labels
     template: ingress.yaml
@@ -271,15 +282,24 @@ tests:
       - configmaps_st2-urls.yaml
 
       - secrets_datastore_crypto_key.yaml
-      - secrets_rabbitmq.yaml
+      - secrets_st2-mongodb.yaml
+      - secrets_st2-rabbitmq.yaml
+      - secrets_st2-valkey.yaml
       - secrets_ssh.yaml
       - secrets_st2apikeys.yaml
       - secrets_st2auth.yaml
       - secrets_st2kv.yaml
     chart: *chart
     set:
-      rabbitmq: # for secrets_rabbitmq.yaml
+      rabbitmq:
         enabled: true
+        auth:
+          existingSecret: st2-rabbitmq-ci
+      valkey:
+        enabled: true
+        auth:
+          enabled: true
+          usersExistingSecret: st2-valkey-ci
     asserts:
       - hasDocuments:
           count: 1

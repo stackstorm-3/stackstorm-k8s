@@ -21,7 +21,7 @@ jobs:
 
       - name: Install helm-unittest
         run: |
-          helm plugin install https://github.com/helm-unittest/helm-unittest.git --version v0.5.1
+          helm plugin install https://github.com/helm-unittest/helm-unittest.git --version v1.3.0
 
       - name: Add Helm mirror repos and install chart dependencies
         run: |
