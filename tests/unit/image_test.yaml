@@ -51,7 +51,7 @@ tests:
     set: &set_defaults
       # relevant image defaults:
       #image:
-      #  repository: stackstorm
+      #  repository: ghcr.io/stackstorm-3
       #  tag: "{{ .Chart.AppVersion }}"
       st2:
         rbac: { enabled: true } # enable rbac job
@@ -79,7 +79,7 @@ tests:
       # default repository and tag
       - matchRegex:
           path: spec.template.spec.containers[0].image
-          pattern: "^stackstorm/.*:3.9.999$"
+          pattern: "^ghcr.io/stackstorm-3/.*:3.9.999$"
 
       # default image name
       - matchRegex:
@@ -159,7 +159,7 @@ tests:
       # default repository and tag
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2actionrunner:3.9.999"
+          value: "ghcr.io/stackstorm-3/st2actionrunner:3.9.999"
 
   - it: Deployments can use custom image (global)
     templates:
@@ -342,43 +342,43 @@ tests:
       # image repository/name:tag
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2auth:3.9.999-custom-auth"
+          value: "ghcr.io/stackstorm-3/st2auth:3.9.999-custom-auth"
         documentIndex: 0
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2api:3.9.999-custom-api"
+          value: "ghcr.io/stackstorm-3/st2api:3.9.999-custom-api"
         documentIndex: 1
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2stream:3.9.999-custom-stream"
+          value: "ghcr.io/stackstorm-3/st2stream:3.9.999-custom-stream"
         documentIndex: 2
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2web:3.9.999-custom-web"
+          value: "ghcr.io/stackstorm-3/st2web:3.9.999-custom-web"
         documentIndex: 3
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2rulesengine:3.9.999-custom-rules"
+          value: "ghcr.io/stackstorm-3/st2rulesengine:3.9.999-custom-rules"
         documentIndex: 4
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2timersengine:3.9.999-custom-timers"
+          value: "ghcr.io/stackstorm-3/st2timersengine:3.9.999-custom-timers"
         documentIndex: 5
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2workflowengine:3.9.999-custom-workflow"
+          value: "ghcr.io/stackstorm-3/st2workflowengine:3.9.999-custom-workflow"
         documentIndex: 6
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2scheduler:3.9.999-custom-scheduler"
+          value: "ghcr.io/stackstorm-3/st2scheduler:3.9.999-custom-scheduler"
         documentIndex: 7
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2notifier:3.9.999-custom-notifier"
+          value: "ghcr.io/stackstorm-3/st2notifier:3.9.999-custom-notifier"
         documentIndex: 8
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2sensorcontainer:3.9.999-custom-sensors"
+          value: "ghcr.io/stackstorm-3/st2sensorcontainer:3.9.999-custom-sensors"
         documentIndex: 9
       - equal:
           path: spec.template.spec.containers[0].image
@@ -386,11 +386,11 @@ tests:
         documentIndex: 10 # st2actionrunner
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2garbagecollector:3.9.999-custom-gc"
+          value: "ghcr.io/stackstorm-3/st2garbagecollector:3.9.999-custom-gc"
         documentIndex: 11
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2actionrunner:3.9.999-custom-client"
+          value: "ghcr.io/stackstorm-3/st2actionrunner:3.9.999-custom-client"
         documentIndex: 12 # st2client
       - equal:
           path: spec.template.spec.containers[0].image
@@ -412,7 +412,7 @@ tests:
       # image repository/name:tag
       - equal:
           path: spec.template.spec.containers[0].image
-          value: "stackstorm/st2actionrunner:3.9.999-custom-jobs"
+          value: "ghcr.io/stackstorm-3/st2actionrunner:3.9.999-custom-jobs"
 
   - it: Deployments can use custom image (custom global with overrides)
     templates:

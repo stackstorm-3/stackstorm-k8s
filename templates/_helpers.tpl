@@ -52,13 +52,13 @@ docker.io/library/busybox:1.28
 
 
 {{/*
-Generate Docker image repository: Public Docker Hub 'stackstorm' for FOSS version
+Generate Docker image repository: GitHub Container Registry 'ghcr.io/stackstorm-3'
 */}}
 {{- define "stackstorm-ha.imageRepository" -}}
 {{- if .Values.image.repository -}}
 {{ .Values.image.repository }}
 {{- else -}}
-stackstorm
+ghcr.io/stackstorm-3
 {{- end -}}
 {{- end -}}
 

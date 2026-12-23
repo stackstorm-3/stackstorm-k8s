@@ -12,11 +12,11 @@ image:
   utilityImage: ""
   # Image pull policy
   pullPolicy: IfNotPresent
-  # st2 image repository. Set this to override the default ("stackstorm").
+  # st2 image repository. Set this to override the default ("ghcr.io/stackstorm-3").
   # Applies to all st2 containers except st2packs (which has its own setting).
   # This also does not impact dependencies such as mongo or redis, which have
   # their own helm chart settings.
-  repository: ""
+  repository: "ghcr.io/stackstorm-3"
   # st2 image tag - defaults to AppVersion.
   # Note that Helm templating is supported in this block!
   tag: "{{ .Chart.AppVersion }}"
@@ -152,9 +152,9 @@ st2:
     # Multiple pack images can help when dealing with frequent updates by only rebuilding smaller images for desired packs
     # E.g. having all desired StackStorm-Exchange packs in one image and several custom packs in additional images
     images: []
-      #- repository: index.docker.io/stackstorm
+      #- repository: ghcr.io/stackstorm-3
       #  name: st2packs
-      #  tag: example
+      #  tag: runtime
       #  pullPolicy: IfNotPresent
       # Optional name of the imagePullSecret if your custom packs image is hosted by a private Docker registry
       #  pullSecret: st2packs-auth
@@ -913,9 +913,9 @@ st2chatops:
     # Please make sure that the key in ST2_API_KEY gets added to st2.apikeys above so that chatops can use this key.
     #ST2_API_KEY: 12345
   # Set custom generated st2chatops Docker image source
-  # Otherwise default https://hub.docker.com/r/stackstorm/st2chatops is used
+  # Otherwise default ghcr.io/stackstorm-3/st2chatops is used
   image: {}
-    #repository: stackstorm
+    #repository: ghcr.io/stackstorm-3
     #name: st2chatops
     ## Note that Helm templating is supported in this block!
     #tag: "{{ .Values.image.tag }}"

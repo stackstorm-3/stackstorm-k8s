@@ -7,8 +7,9 @@ load "${BATS_HELPERS_DIR}/bats-file/load.bash"
 @test 'st2 version deployed and python env are as expected' {
   run st2 --version
   assert_success
-  # st2 3.9.0, on Python 3.10.12
-  assert_line --partial "st2 ${ST2_VERSION}"
+  # Image tags use '-' instead of '+' (e.g. 3.10dev-st3 -> st2 3.10dev+st3)
+  local expected_version="${ST2_VERSION/%-st3/+st3}"
+  assert_line --partial "st2 ${expected_version}"
   assert_line --partial 'on Python 3.10.12'
 }
 
